@@ -461,13 +461,6 @@ body[data-v=price] .srch,body[data-v=price] .nban{display:none}
   .bnav button{min-height:48px;font-size:11px;gap:1px}.bnav svg{width:18px;height:18px}
   .wrap{padding-bottom:64px}
 }
-/* 4. 할인/할증 선택 */
-.pr-pm{display:inline-flex;flex:none;border:1px solid var(--ln);border-radius:9px;overflow:hidden;background:var(--sf)}
-.pr-pm button{font:inherit;font-size:12.5px;font-weight:700;min-height:34px;padding:0 9px;border:0;background:none;color:var(--mu);cursor:pointer}
-.pr-pm button+button{border-left:1px solid var(--ln)}
-.pr-pm button[data-neg="1"][aria-pressed=true]{background:#fde8e6;color:#b42318}
-.pr-pm button[data-neg="0"][aria-pressed=true]{background:#e3eefa;color:#1f4e79}
-@media(max-width:520px){.pr-pm{border-radius:7px}.pr-pm button{min-height:28px;padding:0 6px;font-size:11px}.pr-rate .in{gap:4px}}
 /* 5. 단가표 옆으로 넘칠 때 오른쪽 흐림 + 화살표 */
 .pr-sw{position:relative;width:fit-content;max-width:100%}
 .pr-sw.pr-more::after{content:"›";position:absolute;top:1px;right:1px;bottom:1px;width:34px;border-radius:0 10px 10px 0;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px 6px 0 0;font-size:22px;font-weight:700;color:var(--or);background:linear-gradient(to right,transparent,var(--sf) 70%);pointer-events:none}
@@ -962,7 +955,7 @@ function prSetRate(k,neg,abs){prState.signs=prState.signs||{};prState.signs[k]=n
 function prRenderRates(){
   $('#pr-rates').innerHTML=PR_RATES.map(r=>{const neg=prNeg(r.k),abs=prAbs(r.k);
     return `<div class="pr-rate${prRate(r.k)!==0?' on':''}"><span class="k">${esc(r.l)}<small class="x">${prMul(r.k)}</small></span>
-      <span class="in"><span class="pr-pm" role="group" aria-label="${esc(r.l)} 할인·할증"><button type="button" data-prsign="${r.k}" data-neg="1" aria-pressed="${neg}">할인</button><button type="button" data-prsign="${r.k}" data-neg="0" aria-pressed="${!neg}">할증</button></span><input type="text" inputmode="decimal" value="${esc(abs)}" placeholder="0" data-prr="${r.k}" aria-label="${esc(r.l)} 할인율"> %</span></div>`}).join('');
+      <span class="in"><button type="button" class="pr-sign${neg?' neg':''}" data-prsign="${r.k}" aria-label="${esc(r.l)} 부호 바꾸기">${neg?'−':'+'}</button><input type="text" inputmode="decimal" value="${esc(abs)}" placeholder="0" data-prr="${r.k}" aria-label="${esc(r.l)} 할인율"> %</span></div>`}).join('');
 }
 const PR_OD_SAME={21.7:21.2,27.2:26.7,76.3:76.2,42.7:42.2};
 const prOdG=v=>{v=+v;for(const [a,b] of Object.entries(PR_OD_SAME)) if(Math.abs(v-+a)<0.051) return b;return v};
@@ -1069,10 +1062,10 @@ window.addEventListener('resize',()=>prFade());
 function prInit(){
   if(!PRICE_SHEET||!$('#pr-rates')) return;
   prRenderRates(); renderPrice();
-  $('#pr-rates').addEventListener('click',e=>{const b=e.target.closest('[data-prsign]');if(!b)return;const k=b.dataset.prsign,neg=b.dataset.neg==='1';prSetRate(k,neg,prAbs(k));prSave();prRenderRates();renderPrice()});
+  $('#pr-rates').addEventListener('click',e=>{const b=e.target.closest('[data-prsign]');if(!b)return;const k=b.dataset.prsign,neg=!prNeg(k);prSetRate(k,neg,prAbs(k));prSave();prRenderRates();renderPrice()});
   $('#pr-rates').addEventListener('input',e=>{const k=e.target.dataset.prr;if(!k)return;let v=e.target.value,neg=prNeg(k);if(/[-−–]/.test(v))neg=true;else if(/\+/.test(v))neg=false;
     const abs=v.replace(/[^0-9.]/g,'');if(abs!==v)e.target.value=abs;prSetRate(k,neg,abs);prSave();
-    e.target.parentNode.querySelectorAll('[data-prsign]').forEach(sb=>sb.setAttribute('aria-pressed',String((sb.dataset.neg==='1')===neg)));
+    const sb=e.target.parentNode.querySelector('[data-prsign]');if(sb){sb.textContent=neg?'−':'+';sb.classList.toggle('neg',neg)}
     const lab=e.target.closest('.pr-rate');lab.classList.toggle('on',prRate(k)!==0);lab.querySelector('.x').textContent=prMul(k);renderPrice()});
   $('#pr-reset').addEventListener('click',()=>{prState.rates={};prState.signs={};prSave();prRenderRates();renderPrice()});
   $('#pr-q').addEventListener('input',renderPrice);
