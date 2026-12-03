@@ -447,6 +447,59 @@ table.pr-t tr.g1 td{border-top:2px solid var(--ln)}
 body[data-v=price] .srch,body[data-v=price] .nban{display:none}
 @media(max-width:520px){.pr-rates{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:4px 0 8px}.pr-rate{padding:5px 7px;gap:2px}.pr-rate .k{font-size:11px}.pr-rate .x{display:none}.pr-sign{width:26px;height:26px;font-size:15px;border-radius:7px}.pr-rate input{font-size:13px;padding:3px 6px}.bnav button{font-size:12px}
  .pr-tools input{min-width:0;width:100%;flex-basis:100%}.pseg button,.pbtn{padding:6px 9px;font-size:12px}table.pr-t{font-size:12px}table.pr-t th,table.pr-t td{padding:5px 6px}}
+/* ---------- 디자인 리뷰 반영 (2026-12-03) ---------- */
+/* 1. 모바일: 내용이 짧은 탭에서 상단바가 늘어나지 않게 */
+@media(max-width:900px){.app{grid-template-rows:auto 1fr;align-content:start}}
+/* 3. 하단 탭 아이콘 */
+.bnav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:900px){
+  .bnav{padding-bottom:env(safe-area-inset-bottom)}
+  .bnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;font-size:12px}
+  .wrap{padding-bottom:84px}
+}
+@media(max-width:520px){
+  .bnav button{min-height:48px;font-size:11px;gap:1px}.bnav svg{width:18px;height:18px}
+  .wrap{padding-bottom:64px}
+}
+/* 4. 할인/할증 선택 */
+.pr-pm{display:inline-flex;flex:none;border:1px solid var(--ln);border-radius:9px;overflow:hidden;background:var(--sf)}
+.pr-pm button{font:inherit;font-size:12.5px;font-weight:700;min-height:34px;padding:0 9px;border:0;background:none;color:var(--mu);cursor:pointer}
+.pr-pm button+button{border-left:1px solid var(--ln)}
+.pr-pm button[data-neg="1"][aria-pressed=true]{background:#fde8e6;color:#b42318}
+.pr-pm button[data-neg="0"][aria-pressed=true]{background:#e3eefa;color:#1f4e79}
+@media(max-width:520px){.pr-pm{border-radius:7px}.pr-pm button{min-height:28px;padding:0 6px;font-size:11px}.pr-rate .in{gap:4px}}
+/* 5. 단가표 옆으로 넘칠 때 오른쪽 흐림 + 화살표 */
+.pr-sw{position:relative;width:fit-content;max-width:100%}
+.pr-sw.pr-more::after{content:"›";position:absolute;top:1px;right:1px;bottom:1px;width:34px;border-radius:0 10px 10px 0;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px 6px 0 0;font-size:22px;font-weight:700;color:var(--or);background:linear-gradient(to right,transparent,var(--sf) 70%);pointer-events:none}
+.pr-hint{display:none;font-size:11.5px;color:var(--mu);margin:0 0 4px}
+.pr-sw.pr-more+.pr-hint,.pr-hint.on{display:block}
+/* 6. 홈(위젯) 검색창을 다른 탭과 같은 모양으로 */
+body[data-v=home] #home .srch{display:flex}
+.srch .btn.go{background:var(--or);color:#fff;border-color:var(--or)}
+@media(max-width:520px){.srch .btn.go{display:inline-block;min-height:34px;padding:0 12px;font-size:13px}}
+/* 7. 재고 수량: 오른쪽 정렬, 100본 미만은 흐리게 */
+.ivr2{align-items:baseline}
+.ivr2 .qs{margin-left:auto;text-align:right}
+.ivr2 .lq.lo,.ivr2 .lq.lo i{color:var(--fa);font-weight:500}
+@media(max-width:520px){.ivr2 b{width:auto;flex:1 1 auto}.ivr2 .qs{flex:none}}
+.ivlo{font-size:11.5px;color:var(--fa)}
+/* 8. PC 홈: 앞으로 5 가동일 생산 요약 */
+.hlink{margin-left:auto;font:inherit;font-size:12.5px;font-weight:700;color:var(--or);background:none;border:0;cursor:pointer;padding:0}
+.hwk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.hwd{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--sunk);font:inherit;color:var(--ink);text-align:left;cursor:pointer;min-width:0}
+.hwd:hover{border-color:var(--or)}
+.hwd.today{border-color:var(--or);background:var(--ors)}
+.hwd .d{font-size:12.5px;font-weight:700;color:var(--mu)}.hwd .d em{font-style:normal;color:var(--or);margin-left:4px}
+.hwd b{font-size:22px;line-height:1.2}.hwd b small{font-size:12px;color:var(--mu);margin-left:2px;font-weight:600}
+.hwd .s{font-family:"IBM Plex Mono",monospace;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hwd .s.c{color:var(--hr)}.hwd .m{font-size:11.5px;color:var(--fa)}
+@media(max-width:700px){.hwk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 9. 자잘한 것: 6호기 '생산' 줄바꿈, 공지 띠 날짜, 제작 표시가 내용을 가리지 않게 */
+.tdr .tg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.nban .dt3{flex:none;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:#bbb}
+@media(max-width:520px){.nban .dt3{font-size:11px}}
+.mcred{position:static;align-self:flex-end;box-shadow:none}
+@media(max-width:900px){.mcred{align-self:stretch}}
 </style>
 </head>
 <body>
@@ -540,12 +593,12 @@ body[data-v=price] .srch,body[data-v=price] .nban{display:none}
 </div>
 <div class="ov" id="ov" hidden><div class="ovb" role="dialog" aria-modal="true" aria-labelledby="ovt"><button class="ovx" id="ovx" aria-label="닫기">닫기</button><div id="ovc"></div></div></div>
 <nav class="bnav" aria-label="보기 전환">
-  <button data-nv="home">홈</button>
-  <button data-nv="list">일별</button>
-  <button data-nv="cal">달력</button>
-  <button data-nv="mach">호기별</button>
-  <button data-nv="inv">재고</button>
-  <button data-nv="price">단가</button>
+  <button data-nv="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
+  <button data-nv="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>일별</button>
+  <button data-nv="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>달력</button>
+  <button data-nv="mach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4V10l6 4V6l6 4v11z"/></svg>호기별</button>
+  <button data-nv="inv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>재고</button>
+  <button data-nv="price"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>단가</button>
 </nav>
 <script>
 {
@@ -563,6 +616,7 @@ const tom=(()=>{let d=new Date();do{d.setDate(d.getDate()+1)}while(d.getDay()===
 const IT=DATA.items.map(([m,k,spec,t,len,mat,color,s,e])=>({m,k,spec,t,len,mat,color:!!color,s,e}));
 const MS=[...new Set(IT.map(r=>r.m))].sort((a,b)=>a-b);
 $('#upd').textContent=`업데이트 ${DATA.updated}`;
+{const u=String(DATA.updated||'').match(/^\d{4}-(\d{2})-(\d{2})\s+(\d{1,2}:\d{2})/),mb=document.querySelector('.mbrand>span:last-child');if(u&&mb)mb.textContent=`${+u[1]}/${+u[2]} ${u[3]} 업데이트`;}
 
 let LIMIT=5;
 // 검색: 50X50 · 50*50*2.0 · 50 50 2 처럼 구분자가 있으면 그대로, 50502 · 5050 · 4862 처럼 숫자만 붙여 쓰면
@@ -693,7 +747,7 @@ function renderInv(Q){
   const box=$('#inv'); if(!box) return;
   const info=DATA.invInfo||{};
   const IP=IVP.split('|')[0];
-  $('#ivi').textContent=Object.entries(info).filter(([p,l])=>l&&(!IP||p===IP)).map(([p,l])=>l).join(' · ');
+  $('#ivi').innerHTML=esc(Object.entries(info).filter(([p,l])=>l&&(!IP||p===IP)).map(([p,l])=>l).join(' · '))+' <span class="ivlo">· 흐린 숫자는 100본 미만</span>';
   document.querySelectorAll('#ivp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===IVP));
   if(!INV.length){box.innerHTML='<div class="empty">재고 자료를 준비 중입니다.</div>';return}
   // 위치: 천안 1공장 / 천안 2공장 / 부산 — 여러 위치를 함께 볼 때(전체·천안)는 칸마다 위치별 본수를 같이 보여 준다
@@ -711,7 +765,7 @@ function renderInv(Q){
   box.innerHTML='<div class="ivg">'+bs.map(b=>{
     const its=[...b.it.values()].sort((x,y)=>(per(x.spec)-per(y.spec))||(parseFloat(x.spec)-parseFloat(y.spec))||(x.spec<y.spec?-1:x.spec>y.spec?1:0)||(x.t-y.t));
     const lab=`<span class="b ${esc(b.mat)}">${esc(MAT_LABEL[b.mat]||b.mat)}</span>${esc(SHP_LABEL[b.shape]||'')}`;
-    const lst='<div class="ivl2">'+its.map(it=>`<div class="ivr2"><b class="mono${Q?' hl2':''}">${esc(it.spec)}X${tf(it.t)}T</b><span>${[...it.loc.entries()].sort((a,c)=>LORD[a[0]]-LORD[c[0]]).map(([l,v])=>`<span class="lq">${esc(l)} <i>${nf(v)}</i>본</span>`).join('<span class="dot">·</span>')}</span></div>`).join('')+'</div>';
+    const lst='<div class="ivl2">'+its.map(it=>`<div class="ivr2"><b class="mono${Q?' hl2':''}">${esc(it.spec)}X${tf(it.t)}T</b><span class="qs">${[...it.loc.entries()].sort((a,c)=>LORD[a[0]]-LORD[c[0]]).map(([l,v])=>`<span class="lq${v<100?' lo':''}">${esc(l)} <i>${nf(v)}</i>본</span>`).join('<span class="dot">·</span>')}</span></div>`).join('')+'</div>';
     return `<section class="bw"><div class="bt">${lab}</div>${lst}</section>`;
   }).join('')+'</div>';
 }
@@ -733,7 +787,7 @@ function renderNotices(){
   document.querySelectorAll('[data-nb]').forEach(b=>{b.hidden=!un;b.textContent=un});
   const top=NT.find(n=>!READ.has(n.id))||NT.find(n=>n.pin);
   const bn=$('#nban');
-  if(top){bn.hidden=false;bn.innerHTML=`<span class="tg3 ${esc(top.type)}">${esc(top.type)}</span><span class="tt3">${esc(top.title)}</span><span class="go">전문 보기 ›</span>`;bn.onclick=()=>openNotice(top.id)} else bn.hidden=true;
+  if(top){bn.hidden=false;bn.innerHTML=`<span class="tg3 ${esc(top.type)}">${esc(top.type)}</span><span class="tt3">${esc(top.title)}</span><span class="dt3">${md(top.date)}</span><span class="go">전문 보기 ›</span>`;bn.onclick=()=>openNotice(top.id)} else bn.hidden=true;
   $('#nlist').innerHTML=NT.length?'<div class="nl">'+NT.map(n=>`<button class="ni" data-id="${esc(n.id)}"><span class="tg3 ${esc(n.type)}">${esc(n.type)}</span><span class="t">${esc(n.title)}${READ.has(n.id)?'':'<span class="nw">NEW</span>'}</span><span class="d">${ymd(n.date)}</span><span class="pv">${esc(String(n.body||'').replace(/\s+/g,' ').slice(0,80))}</span></button>`).join('')+'</div>'
     :'<div class="empty">등록된 공지가 없습니다.</div>';
   $('#nlist').querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>openNotice(b.dataset.id)));
@@ -795,7 +849,7 @@ function sizesOf(L,n){const m=new Map();L.forEach(r=>{const k=r.spec+' '+tf(r.t)
 function seqDay(){let d=pd(today);for(let i=0;i<40;i++){const k=iso(d);if(isWork(d)&&(DATA.seq||[]).some(x=>x[2]<=k&&x[3]>=k))return k;d.setDate(d.getDate()+1)}return nextProdDay()}
 function daySeqHtml(k){
   const by=new Map();(DATA.seq||[]).filter(x=>x[2]<=k&&x[3]>=k).forEach(x=>{if(!by.has(x[0]))by.set(x[0],[]);by.get(x[0]).push(x)});
-  const g2h=g=>`<span class="b ${g.c?'HRP':esc(g.mat)}">${esc(g.mat)}${g.c?' 도장용':''}</span><b class="mono">${esc(g.spec)}X${g.ts.map(t=>tf(t)+'T').join(' / ')}</b>`;
+  const g2h=(g,suf='')=>`<span class="tg"><span class="b ${g.c?'HRP':esc(g.mat)}">${esc(g.mat)}${g.c?' 도장용':''}</span><b class="mono">${esc(g.spec)}X${g.ts.map(t=>tf(t)+'T').join(' / ')}</b>${suf}</span>`;
   const out=[...by.keys()].sort((a,b)=>a-b).map(m=>{
     const segs=[[]];  // R/C 로 나눈 구간
     by.get(m).forEach(x=>{
@@ -806,8 +860,8 @@ function daySeqHtml(k){
     const parts=[];let after=false;
     segs.forEach(sg=>{ if(sg==='RC'){after=true;return}
       if(!sg.length){return}
-      const txt=sg.map(g2h).join('<span class="dot">,</span> ');
-      parts.push(after?`<span class="rc">R/C</span> 후 ${txt} 생산`:txt); after=false; });
+      const txt=sg.map((g,i)=>g2h(g,after&&i===sg.length-1?' 생산':'')).join('<span class="dot">,</span> ');
+      parts.push(after?`<span class="rc">R/C</span> 후 ${txt}`:txt); after=false; });
     if(after) parts.push('<span class="rc">R/C</span>');
     if(!parts.length) return '';
     return `<div class="tdr"><span class="tm">${m}호기</span><span class="tl">${parts.join('<span class="arr">→</span>')}</span></div>`;
@@ -840,13 +894,23 @@ function renderHome(){
         <button class="htile" data-go="mach">${ico('mach')}<b>호기별 일정</b><span>호기마다 생산 순서</span></button>
       </div>
       </div>
+      ${weekCard()}
     </div>`;
   bindHome(el);
+}
+function weekCard(){
+  const days=[];let d=pd(today);
+  for(let i=0;i<40&&days.length<5;i++){if(isWork(d))days.push(iso(d));d.setDate(d.getDate()+1)}
+  if(!days.length) return '';
+  return `<section class="hcard span2"><h3>앞으로 5 가동일 생산 요약<button class="hlink" data-go="list">일별 일정 보기 ›</button></h3><div class="hwk">`+days.map(k=>{
+    const L=dayItems(k),sz=sizesOf(L,4);
+    return `<button class="hwd${k===today?' today':''}" data-day="${k}"><span class="d">${md(k)}${k===today?'<em>오늘</em>':''}</span><b>${L.length}<small>건</small></b>`+
+      sz.top.map(([s,c])=>`<span class="s${c?' c':''}">${esc(s)}</span>`).join('')+(sz.all>4?`<span class="m">외 ${sz.all-4}종</span>`:'')+'</button>'}).join('')+'</div></section>';
 }
 // ---------- 위젯(520px 이하) 홈 — 시안 1 확정(2026-12-02) ----------
 function widgetHome(nd,L,sz,top,note){
   return `<div class="hg">${note}
-      <form class="hsearch" data-hs><input type="search" placeholder="사이즈 검색 (예: 50502)" aria-label="사이즈 검색"><button>찾기</button></form>
+      <form class="card srch" data-hs role="search"><span class="ic">검색</span><input type="search" placeholder="예: 50502, 50X50, 42.21.8" autocomplete="off" aria-label="사이즈 검색"><button class="btn go">찾기</button></form>
       ${todayCard()}
     </div>`;
 }
@@ -898,7 +962,7 @@ function prSetRate(k,neg,abs){prState.signs=prState.signs||{};prState.signs[k]=n
 function prRenderRates(){
   $('#pr-rates').innerHTML=PR_RATES.map(r=>{const neg=prNeg(r.k),abs=prAbs(r.k);
     return `<div class="pr-rate${prRate(r.k)!==0?' on':''}"><span class="k">${esc(r.l)}<small class="x">${prMul(r.k)}</small></span>
-      <span class="in"><button type="button" class="pr-sign${neg?' neg':''}" data-prsign="${r.k}" aria-label="${esc(r.l)} 부호 바꾸기">${neg?'−':'+'}</button><input type="text" inputmode="decimal" value="${esc(abs)}" placeholder="0" data-prr="${r.k}" aria-label="${esc(r.l)} 할인율"> %</span></div>`}).join('');
+      <span class="in"><span class="pr-pm" role="group" aria-label="${esc(r.l)} 할인·할증"><button type="button" data-prsign="${r.k}" data-neg="1" aria-pressed="${neg}">할인</button><button type="button" data-prsign="${r.k}" data-neg="0" aria-pressed="${!neg}">할증</button></span><input type="text" inputmode="decimal" value="${esc(abs)}" placeholder="0" data-prr="${r.k}" aria-label="${esc(r.l)} 할인율"> %</span></div>`}).join('');
 }
 const PR_OD_SAME={21.7:21.2,27.2:26.7,76.3:76.2,42.7:42.2};
 const prOdG=v=>{v=+v;for(const [a,b] of Object.entries(PR_OD_SAME)) if(Math.abs(v-+a)<0.051) return b;return v};
@@ -956,7 +1020,7 @@ function prTable(kind,rows,ts,rateOf,tCol){
   let prev=null;
   const body=rows.map(r=>{const first=r.s!==prev;prev=r.s;const lab=prMatLabel[r.m]||r.m;
     return `<tr class="${first?'g1':''}"><td class="prs l">${first?esc(r.s):''}</td><td class="l"><span class="b ${esc(r.m)}">${esc(lab)}</span></td>${useTs.map(t=>prCell(r.p[t],(r.k||{})[t],rateOf(r),tCol!=null,r.p[t]!=null?prWeight(r,t):null)).join('')}</tr>`}).join('');
-  return `<div class="pr-scroll"><table class="pr-t"><thead><tr><th class="prs">${kind==='rd'?'외경':'규격'}</th><th class="l">재질</th>${useTs.map(t=>`<th>${t}T</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+  return `<div class="pr-sw"><div class="pr-scroll"><table class="pr-t"><thead><tr><th class="prs">${kind==='rd'?'외경':'규격'}</th><th class="l">재질</th>${useTs.map(t=>`<th>${t}T</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></div><p class="pr-hint">표를 옆으로 밀면 다른 두께가 보입니다 →</p>`;
 }
 function renderPrice(){
   if(!PRICE_SHEET||!$('#pr-body')) return;
@@ -993,18 +1057,22 @@ function renderPrice(){
       const head=S.ks.cols.map(([a,b])=>`<th>${a}<br>${b}</th>`).join('');
       const body=rows.map(r=>`<tr><td class="prs l">${esc(r.s)}</td>${r.p.map((b,i)=>{const std=S.ks.cols[i][0],d=(r.d||{})[std];const wt=d&&d[0]&&d[1]?(d[0]-d[1])*d[1]*0.02466*6:null;
         const hl=ksT!=null&&d&&d[0]&&Math.abs(d[0]-ksOD)<0.06&&Math.abs(d[1]-ksT)<0.01;return prCell(b,(r.k||[])[i],'KS',hl,wt)}).join('')}</tr>`).join('');
-      out.push(`<div class="pr-sec"><h3>KS (SPP·SCH40·SCH80) <small>할인율 ${prPct('KS')}</small></h3><div class="pr-scroll"><table class="pr-t"><thead><tr><th class="prs">호칭</th>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`);
+      out.push(`<div class="pr-sec"><h3>KS (SPP·SCH40·SCH80) <small>할인율 ${prPct('KS')}</small></h3><div class="pr-sw"><div class="pr-scroll"><table class="pr-t"><thead><tr><th class="prs">호칭</th>${head}</tr></thead><tbody>${body}</tbody></table></div></div><p class="pr-hint">표를 옆으로 밀면 다른 규격이 보입니다 →</p></div>`);
     }
   }
   $('#pr-body').innerHTML=out.join('')||'<div class="empty" style="padding:14px">맞는 규격이 없습니다. 예) 50502 · 칼라 75 75 · 60.5 2.9 · 25A</div>';
+  prFade();
 }
+function prFade(){document.querySelectorAll('#pr-body .pr-sw').forEach(w=>{const sc=w.firstElementChild;w.classList.toggle('pr-more',sc.scrollLeft+sc.clientWidth<sc.scrollWidth-2)})}
+document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('pr-scroll'))prFade()},true);
+window.addEventListener('resize',()=>prFade());
 function prInit(){
   if(!PRICE_SHEET||!$('#pr-rates')) return;
   prRenderRates(); renderPrice();
-  $('#pr-rates').addEventListener('click',e=>{const b=e.target.closest('[data-prsign]');if(!b)return;const k=b.dataset.prsign,neg=!prNeg(k);prSetRate(k,neg,prAbs(k));prSave();prRenderRates();renderPrice()});
+  $('#pr-rates').addEventListener('click',e=>{const b=e.target.closest('[data-prsign]');if(!b)return;const k=b.dataset.prsign,neg=b.dataset.neg==='1';prSetRate(k,neg,prAbs(k));prSave();prRenderRates();renderPrice()});
   $('#pr-rates').addEventListener('input',e=>{const k=e.target.dataset.prr;if(!k)return;let v=e.target.value,neg=prNeg(k);if(/[-−–]/.test(v))neg=true;else if(/\+/.test(v))neg=false;
     const abs=v.replace(/[^0-9.]/g,'');if(abs!==v)e.target.value=abs;prSetRate(k,neg,abs);prSave();
-    const sb=e.target.parentNode.querySelector('[data-prsign]');if(sb){sb.textContent=neg?'−':'+';sb.classList.toggle('neg',neg)}
+    e.target.parentNode.querySelectorAll('[data-prsign]').forEach(sb=>sb.setAttribute('aria-pressed',String((sb.dataset.neg==='1')===neg)));
     const lab=e.target.closest('.pr-rate');lab.classList.toggle('on',prRate(k)!==0);lab.querySelector('.x').textContent=prMul(k);renderPrice()});
   $('#pr-reset').addEventListener('click',()=>{prState.rates={};prState.signs={};prSave();prRenderRates();renderPrice()});
   $('#pr-q').addEventListener('input',renderPrice);
@@ -1012,7 +1080,7 @@ function prInit(){
   $('#pr-seg').addEventListener('click',e=>{const b=e.target.closest('[data-prs]');if(!b)return;prState.sec=b.dataset.prs;prSave();renderPrice()});
 }
 function setV(v){V=v;document.body.dataset.v=v;const qi=$('#q'); if(qi) qi.value=QS[qKey(v)]||'';document.querySelectorAll('[data-nv]').forEach(b=>b.setAttribute('aria-current',b.dataset.nv===v?'page':'false'));try{localStorage.setItem('c_v',v)}catch(e){}
-  window.scrollTo(0,0);}
+  window.scrollTo(0,0);if(v==='price')prFade();}
 document.querySelectorAll('[data-nv]').forEach(b=>b.addEventListener('click',()=>setV(b.dataset.nv)));
 prInit();
 setV(['home','list','cal','mach','inv','price','notice','guide'].includes(V)?V:'home');
