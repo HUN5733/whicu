@@ -767,8 +767,11 @@ if(STANDALONE) document.querySelectorAll('[data-dl]').forEach(b=>b.hidden=false)
 (async()=>{ try{ if(!STANDALONE&&window.claude&&claude.use){ DL=await claude.use('downloads'); if(DL) document.querySelectorAll('[data-dl]').forEach(b=>b.hidden=false); } }catch(e){} })();
 // 독립 사이트: 열어 둔 위젯이 새 일정을 스스로 불러온다 (version.txt가 바뀌면 새로고침, 10분마다·창으로 돌아올 때)
 if(STANDALONE){
-  const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim(); if(v&&v!==DATA.updated) location.reload();}).catch(()=>{});
-  setInterval(chk,10*60*1000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chk(); });
+  // 2026-12-10: 새 버전이면 캐시를 거치지 않는 주소(?v=)로 다시 연다. 1분마다·창으로 돌아올 때·켤 때 확인
+  const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim(); if(!v||v===DATA.updated) return;
+    let n=0; try{ n=+(sessionStorage.getItem('wc_rl_'+v)||0); sessionStorage.setItem('wc_rl_'+v,n+1); }catch(e){}
+    if(n<3) location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash); }).catch(()=>{});
+  chk(); setInterval(chk,60*1000); window.addEventListener('focus',chk); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chk(); });
 }
 async function getSetup(){
   const msg=$('#dlmsg');
