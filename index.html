@@ -160,6 +160,7 @@ kbd{font-family:"IBM Plex Mono",monospace;font-size:12px;padding:0 5px;border:1p
   .bnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--sf);border-top:1px solid var(--ln)}
   .bnav button{font:inherit;font-size:13.5px;font-weight:700;min-height:46px;border:0;background:none;color:var(--mu);cursor:pointer}
   .bnav button[aria-current=page]{color:var(--or);box-shadow:inset 0 3px 0 var(--or)}
+  .bnav button{position:relative}.bnav .nb{position:absolute;top:3px;right:6px}
   body[data-v=list] .v.main,body[data-v=cal] .v.main{display:block}
   body[data-v=list] .v.main .sec[data-s=cal],body[data-v=cal] .v.main .sec[data-s=list]{display:none}
   .cols{grid-template-columns:minmax(0,1fr)}
@@ -473,7 +474,7 @@ body[data-v=fav] .srch,body[data-v=calc] .srch,body[data-v=ship] .srch,body[data
 .fban{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;background:#fff6dc;color:#6b4e00;border:1px solid #f0d27a;font:inherit;font-weight:600;width:100%;text-align:left;cursor:pointer}
 .fban .go{margin-left:auto;font-size:13px}
 @media(prefers-color-scheme:dark){.fban{background:#3a3010;color:#f5d978;border-color:#6b5a1d}}
-.qk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.qk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .qk button{font:inherit;font-size:12.5px;font-weight:700;padding:8px 4px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);cursor:pointer;position:relative}
 .qk button .nb{position:absolute;top:-5px;right:-4px}
 .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:16px}
@@ -511,7 +512,6 @@ body[data-v=fav] .srch,body[data-v=calc] .srch,body[data-v=ship] .srch,body[data
   <button class="nv" data-nv="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
   <div class="sbl">생산 일정</div>
   <button class="nv" data-nv="list"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>일별 생산 일정</button>
-  <button class="nv" data-nv="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>월간 생산 일정</button>
   <button class="nv" data-nv="mach"><svg viewBox="0 0 24 24"><path d="M3 21V10l6 4V10l6 4V6l6 4v11z"/></svg>호기별 생산 일정</button>
   <div class="sbl">재고</div>
   <button class="nv" data-nv="inv"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>재고장</button>
@@ -519,7 +519,6 @@ body[data-v=fav] .srch,body[data-v=calc] .srch,body[data-v=ship] .srch,body[data
   <div class="sbl">내 도구</div>
   <button class="nv" data-nv="fav"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></svg>관심 규격<span class="nb" data-fb hidden></span></button>
   <button class="nv" data-nv="calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/></svg>중량·다발 계산</button>
-  <button class="nv" data-nv="ship"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>출하 안내</button>
   <button class="nv" data-nv="ask"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>담당자 문의</button>
   <div class="sbl">안내</div>
   <button class="nv" data-nv="notice"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>공지·공문<span class="nb" data-nb hidden></span></button>
@@ -586,9 +585,6 @@ body[data-v=fav] .srch,body[data-v=calc] .srch,body[data-v=ship] .srch,body[data
      </div>
      <p class="note" style="margin-top:8px">KS 이론중량 계산값입니다(각관 0.0157×t×(가로+세로−3.287t), 원형 0.02466×t×(외경−t), kg/m). 다발 본수는 회사 다발표 기준이며 실제 출하 중량과 조금 다를 수 있습니다.</p>
    </section></div>
-   <div class="v" data-v="ship"><section class="sec"><h2>출하 안내</h2>
-     <div class="hcap" style="margin:-4px 0 8px">토·일요일과 아래 날짜는 공장 휴무로 생산·출하가 없습니다. 연휴 전 출하는 미리 담당 영업사원에게 말씀해 주세요.</div>
-     <div class="card shl" id="shl"></div></section></div>
    <div class="v" data-v="ask"><section class="sec"><h2>담당자 문의</h2>
      <div class="card askbox">
       <b>문의 내용</b>
@@ -639,7 +635,7 @@ body[data-v=fav] .srch,body[data-v=calc] .srch,body[data-v=ship] .srch,body[data
 <nav class="bnav" aria-label="보기 전환">
   <button data-nv="home">홈</button>
   <button data-nv="list">일별</button>
-  <button data-nv="cal">달력</button>
+  <button data-nv="fav">관심<span class="nb" data-fb hidden></span></button>
   <button data-nv="mach">호기별</button>
   <button data-nv="inv">재고</button>
   <button data-nv="price">단가</button>
@@ -939,12 +935,10 @@ function renderHome(){
         <div class="hcap" style="margin-top:8px">${DATA.base?md(DATA.base)+' 생산계획 기준':''} · ${esc(Object.values(DATA.invInfo||{}).filter(Boolean).join(' · '))}</div></section>
       <div class="htiles">
         <button class="htile" data-go="list">${ico('list')}<b>일별 생산 일정</b><span>날짜별·호기별 생산 예정</span></button>
-        <button class="htile" data-go="cal">${ico('cal')}<b>월간 달력</b><span>한 달 생산 흐름</span></button>
         <button class="htile" data-go="inv">${ico('inv')}<b>재고장</b><span>천안·부산 재고 ${invN}종</span></button>
         <button class="htile" data-go="mach">${ico('mach')}<b>호기별 일정</b><span>호기마다 생산 순서</span></button>
         <button class="htile" data-go="fav">${ico('fav')}<b>관심 규격${favAlertN()?` <span class="chg nw">${favAlertN()}건 바뀜</span>`:''}</b><span>☆ 누른 규격 ${FAV.size}종</span></button>
         <button class="htile" data-go="calc">${ico('calc')}<b>중량·다발 계산</b><span>본수 ↔ 톤 · 다발 · 차량</span></button>
-        <button class="htile" data-go="ship">${ico('ship')}<b>출하 안내</b><span>휴무일·연휴 출하</span></button>
         <button class="htile" data-go="ask">${ico('ask')}<b>담당자 문의</b><span>규격 넣어 바로 문의</span></button>
       </div>
       </div>
@@ -954,7 +948,7 @@ function renderHome(){
 // ---------- 위젯(520px 이하) 홈 — 시안 1 확정(2026-12-02) ----------
 function widgetHome(nd,L,sz,top,note){
   return `<div class="hg">${note}${favBanner()}
-      <div class="qk"><button data-go="fav">★ 관심${favAlertN()?`<span class="nb">${favAlertN()}</span>`:''}</button><button data-go="calc">계산기</button><button data-go="ship">출하</button><button data-go="ask">문의</button></div>
+      <div class="qk"><button data-go="fav">★ 관심${favAlertN()?`<span class="nb">${favAlertN()}</span>`:''}</button><button data-go="calc">계산기</button><button data-go="ask">문의</button></div>
       <form class="hsearch" data-hs><input type="search" placeholder="사이즈 검색 (예: 50502)" aria-label="사이즈 검색"><button>찾기</button></form>
       ${todayCard()}
     </div>`;
@@ -1084,22 +1078,6 @@ function renderAsk(){
     return `<div class="card ctc"><b>${esc(c.name)} <small style="font-weight:600;color:var(--mu)">${esc(c.title||'')}</small></b>${c.area?`<span class="hcap">${esc(c.area)}</span>`:''}${ph?`<span class="ph mono">${esc(c.phone)}</span><div class="bt2"><a href="tel:${ph}">전화</a><a class="sm" href="sms:${ph}?body=${body}">문자 보내기</a></div>`:''}</div>`}).join('');
 }
 $('#a-t').addEventListener('input',renderAsk);renderAsk();
-// ---- 6. 출하 안내 (공장 휴무·연휴) ----
-function renderShip(){
-  const box=$('#shl');if(!box)return;
-  const end=new Date(pd(today));end.setDate(end.getDate()+200);
-  const hol=Object.entries(DATA.hol||{}).filter(([d])=>d>=today&&d<=iso(end)).map(([d,n])=>({d,n,k:'h'}));
-  const ex=(DATA.ship||[]).filter(x=>x.date>=today).map(x=>({d:x.date,n:x.text,k:'n'}));
-  const L=hol.concat(ex).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-  if(!L.length){box.innerHTML='<div class="empty" style="border:0">앞으로 예정된 휴무일이 없습니다.</div>';return}
-  let h='',lm='';
-  L.forEach(x=>{const d=pd(x.d),m=`${d.getFullYear()}년 ${d.getMonth()+1}월`;if(m!==lm){h+=`<div class="shm">${m}</div>`;lm=m}
-    const we=d.getDay()===0||d.getDay()===6;
-    h+=`<div class="shr${x.k==='n'?' nt':''}"><span class="d mono">${md(x.d)}</span><span>${esc(x.n)}${x.k==='h'?(we?' (주말)':' · 공장 휴무'):''}</span></div>`});
-  // 연휴 직전 마지막 출하일
-  box.innerHTML=h;
-}
-renderShip();
 // ---- 7. 휴대폰 홈 화면 앱 ----
 let PWA=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA=e;const b=$('#pwa-btn');if(b)b.hidden=false});
 $('#pwa-btn').addEventListener('click',async()=>{if(!PWA)return;PWA.prompt();try{await PWA.userChoice}catch(e){}PWA=null;$('#pwa-btn').hidden=true});
@@ -1239,7 +1217,7 @@ function setV(v){V=v;document.body.dataset.v=v;if(v==='fav'){renderFav();favSeen
   window.scrollTo(0,0);}
 document.querySelectorAll('[data-nv]').forEach(b=>b.addEventListener('click',()=>setV(b.dataset.nv)));
 prInit();
-setV(['home','list','cal','mach','inv','price','notice','guide','fav','calc','ship','ask'].includes(V)?V:'home');
+setV(['home','list','mach','inv','price','notice','guide','fav','calc','ask'].includes(V)?V:'home');
 $('#f').addEventListener('submit',e=>e.preventDefault());
 $('#clr').addEventListener('click',()=>{$('#q').value='';QS[qKey(V)]='';render();$('#q').focus()});
 render();
