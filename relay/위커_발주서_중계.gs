@@ -1,5 +1,5 @@
 /**
- * 위커(WhiCu) 발주서 중계 — 구글 Apps Script (무료)  v3 (2026-12-17)
+ * 위커(WhiCu) 발주서 중계 — 구글 Apps Script (무료)  v4 (2026-12-17)
  * 위커 화면 → 이 스크립트 → ① 발주서 이미지를 내 드라이브 '위커 발주서 이미지' 폴더에 저장
  *                         ② ntfy 알림 1건(글자 발주서 + 이미지 + [전화하기][발주서 보기])
  *                         ③ 구글 시트 '위커 발주서 기록'에 한 줄 기록
@@ -28,15 +28,14 @@ function doPost(e) {
       } catch (e1) { console.log('드라이브 저장 실패 ' + e1); }
     }
 
-    // ② ntfy 알림 1건
+    // ② ntfy 알림 1건 — 주소에 붙이지 않고 JSON 본문으로 보낸다(괄호·한글 등 글자 문제 없음)
+    const msg = { topic: topic, title: d.title || '위커 발주서', message: String(d.message || ''), tags: ['package'], priority: 4 };
     const acts = [];
-    if (d.phone) acts.push('view, 전화하기, tel:' + d.phone);
-    if (view) acts.push('view, 발주서 보기, ' + view);
-    let q = 'title=' + encodeURIComponent(d.title || '위커 발주서') + '&tags=package&priority=4';
-    if (acts.length) q += '&actions=' + encodeURIComponent(acts.join('; '));
-    if (img) q += '&attach=' + encodeURIComponent(img) + '&filename=' + encodeURIComponent(d.filename || '발주서.png') + '&click=' + encodeURIComponent(view);
-    const r = UrlFetchApp.fetch('https://ntfy.sh/' + encodeURIComponent(topic) + '?' + q,
-      { method: 'post', payload: String(d.message || ''), contentType: 'text/plain; charset=utf-8', muteHttpExceptions: true });
+    if (d.phone) acts.push({ action: 'view', label: '전화하기', url: 'tel:' + d.phone });
+    if (view) acts.push({ action: 'view', label: '발주서 보기', url: view });
+    if (acts.length) msg.actions = acts;
+    if (img) { msg.attach = img; msg.filename = d.filename || '발주서.png'; msg.click = view; }
+    const r = UrlFetchApp.fetch('https://ntfy.sh/', { method: 'post', payload: JSON.stringify(msg), contentType: 'application/json', muteHttpExceptions: true });
     console.log('ntfy ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
 
     // ③ 시트 기록
