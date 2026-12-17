@@ -2,32 +2,54 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=6,user-scalable=yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=8,user-scalable=yes">
 <title>위커 발주서</title>
 <style>
-  html,body{margin:0;background:#2b2b2b;color:#fff;font:15px/1.4 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
-  .bar{position:sticky;top:0;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:#111;z-index:2}
-  .bar b{font-size:16px}
-  .bar a{color:#111;background:#ffd400;text-decoration:none;font-weight:700;padding:8px 12px;border-radius:8px}
-  .wrap{padding:8px}
-  img{display:block;width:100%;height:auto;background:#fff;border-radius:4px}
-  .tip{text-align:center;color:#bbb;font-size:13px;padding:10px}
+  html,body{margin:0;height:100%;background:#2b2b2b;color:#fff;font:15px/1.4 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+  body{display:flex;flex-direction:column}
+  .bar{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#111;flex:none}
+  .bar b{font-size:16px;margin-right:auto}
+  .bar button,.bar a{border:0;color:#111;background:#ffd400;text-decoration:none;font:700 15px/1 inherit;padding:10px 12px;border-radius:8px;cursor:pointer;min-width:44px}
+  .bar .g{background:#444;color:#fff}
+  .view{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;padding:6px}
+  img{display:block;background:#fff;border-radius:4px;max-width:none;cursor:zoom-in;margin:0 auto}
+  .tip{flex:none;text-align:center;color:#bbb;font-size:13px;padding:6px}
   .err{padding:40px 16px;text-align:center}
 </style>
 </head>
 <body>
-<div class="bar"><b>위커 발주서</b><a id="dl" href="#" download>이미지 저장</a></div>
-<div class="wrap" id="w"></div>
-<div class="tip">두 손가락으로 벌리면 크게 볼 수 있습니다.</div>
+<div class="bar"><b>위커 발주서</b><button class="g" id="out" aria-label="축소">－</button><button class="g" id="in" aria-label="확대">＋</button><a id="dl" href="#">저장</a></div>
+<div class="view" id="v"></div>
+<div class="tip" id="tip">＋ 버튼이나 그림을 눌러 크게 보세요. 크게 본 뒤에는 손가락으로 밀어서 이동합니다.</div>
 <script>
   const id = (new URLSearchParams(location.search).get('id') || '').replace(/[^\w-]/g, '');
-  const w = document.getElementById('w');
-  if (!id) { w.innerHTML = '<div class="err">발주서를 찾을 수 없습니다.</div>'; }
+  const v = document.getElementById('v');
+  let im = null, z = 1;
+  const fit = () => v.clientWidth - 12;
+  function apply(keep) {
+    if (!im || !im.naturalWidth) return;
+    const cx = (v.scrollLeft + v.clientWidth / 2) / (v.scrollWidth || 1), cy = (v.scrollTop + v.clientHeight / 2) / (v.scrollHeight || 1);
+    im.style.width = Math.round(fit() * z) + 'px';
+    im.style.cursor = z >= 4 ? 'zoom-out' : 'zoom-in';
+    if (keep) { v.scrollLeft = cx * v.scrollWidth - v.clientWidth / 2; v.scrollTop = cy * v.scrollHeight - v.clientHeight / 2; }
+  }
+  const setZ = n => { z = Math.min(6, Math.max(1, n)); apply(true); };
+  document.getElementById('in').onclick = () => setZ(z * 1.5);
+  document.getElementById('out').onclick = () => setZ(z / 1.5);
+  addEventListener('resize', () => apply(false));
+  if (!id) { v.innerHTML = '<div class="err">발주서를 찾을 수 없습니다.</div>'; }
   else {
-    const src = 'https://lh3.googleusercontent.com/d/' + id;
-    const im = new Image(); im.alt = '발주서'; im.src = src;
-    im.onerror = () => { w.innerHTML = '<div class="err">발주서 이미지를 불러오지 못했습니다.<br><a style="color:#ffd400" href="https://drive.google.com/file/d/' + id + '/view">구글 드라이브에서 열기</a></div>'; };
-    w.appendChild(im);
+    im = new Image(); im.alt = '발주서';
+    im.onload = () => apply(false);
+    im.onerror = () => { v.innerHTML = '<div class="err">발주서 이미지를 불러오지 못했습니다.<br><br><a style="color:#ffd400" href="https://drive.google.com/file/d/' + id + '/view">구글 드라이브에서 열기</a></div>'; };
+    im.onclick = e => {   // 누른 곳을 중심으로 2.5배 → 다시 누르면 원래대로
+      if (z > 1) { setZ(1); return; }
+      const r = im.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+      z = 2.5; apply(false);
+      v.scrollLeft = fx * im.offsetWidth - v.clientWidth / 2; v.scrollTop = fy * im.offsetHeight - v.clientHeight / 2;
+    };
+    im.src = 'https://lh3.googleusercontent.com/d/' + id;
+    v.appendChild(im);
     document.getElementById('dl').href = 'https://drive.google.com/uc?export=download&id=' + id;
   }
 </script>

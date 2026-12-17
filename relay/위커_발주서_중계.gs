@@ -26,7 +26,7 @@ function doPost(e) {
     }
     // ② 카카오톡 — 이미지가 있으면 발주서 그림 카드, 없으면 간단 글
     let sent = '';
-    try { sent = img ? kakaoImage_(d, img, view) : kakaoSend_(d.rep, d.short || d.message || '', view); } catch (e4) { sent = 'kakao 실패 ' + e4; }
+    try { sent = kakaoSend_(d.rep, d.short || d.message || '', view); }   // 2026-12-17: PC 카톡은 그림 카드를 못 보여줌 → 글 + [발주서 크게 보기] catch (e4) { sent = 'kakao 실패 ' + e4; }
     if (img && !/ 200 /.test(sent)) { console.log('그림 카드 실패 → 글로 재전송: ' + sent); try { sent = kakaoSend_(d.rep, d.short || d.message || '', view); } catch (e5) { sent = 'kakao 실패 ' + e5; } }
     console.log(sent);
     // ③ 시트
@@ -57,7 +57,7 @@ function kakaoSend_(rep, message, view) {
   let text = String(message).replace(/─+/g, '—');
   if (text.length > 195) text = text.slice(0, 180) + '\n…(전체는 발주서 보기)';
   const link = view || 'https://hun5733.github.io/whicu/';
-  const tpl = { object_type: 'text', text: text, link: { web_url: link, mobile_web_url: link }, button_title: view ? '발주서 보기' : '위커 열기' };
+  const tpl = { object_type: 'text', text: text, link: { web_url: link, mobile_web_url: link }, button_title: view ? '발주서 크게 보기' : '위커 열기' };
   const r = UrlFetchApp.fetch('https://kapi.kakao.com/v2/api/talk/memo/default/send', {
     method: 'post', headers: { Authorization: 'Bearer ' + tok }, payload: { template_object: JSON.stringify(tpl) }, muteHttpExceptions: true });
   return 'kakao ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200);
