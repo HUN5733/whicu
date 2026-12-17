@@ -1,5 +1,5 @@
 /**
- * 위커(WhiCu) 발주서 중계 — 구글 Apps Script (무료)  v5 카카오톡 (2026-12-17)
+ * 위커(WhiCu) 발주서 중계 — 구글 Apps Script (무료)  v6 카카오톡 그림 발주서 (2026-12-17)
  * 위커 화면 → 이 스크립트 → ① 발주서 이미지를 내 드라이브 '위커 발주서 이미지' 폴더에 저장
  *                         ② 담당 영업사원 카카오톡 '나와의 채팅'으로 발주서 전송(카카오 나에게 보내기)
  *                         ③ 구글 시트 '위커 발주서 기록'에 한 줄 기록
@@ -13,22 +13,41 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     // ① 이미지 → 드라이브(링크가 있는 사람만 보기). 실패해도 계속
-    let view = '';
+    let view = '', img = null;
     if (d.png) {
       try {
-        const f = folder_().createFile(Utilities.newBlob(Utilities.base64Decode(d.png), 'image/png', d.filename || '발주서.png'));
+        const bytes = Utilities.base64Decode(d.png);
+        const f = folder_().createFile(Utilities.newBlob(bytes, 'image/png', d.filename || '발주서.png'));
         try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e2) { console.log('공유 설정 실패 ' + e2); }
         view = f.getUrl();
+        const u = i => bytes[i] & 255, be = i => ((u(i) << 24) | (u(i + 1) << 16) | (u(i + 2) << 8) | u(i + 3)) >>> 0;
+        img = { url: 'https://lh3.googleusercontent.com/d/' + f.getId(), w: be(16), h: be(20) };   // PNG 머리글의 가로·세로
       } catch (e1) { console.log('드라이브 저장 실패 ' + e1); }
     }
-    // ② 카카오톡
+    // ② 카카오톡 — 이미지가 있으면 발주서 그림 카드, 없으면 간단 글
     let sent = '';
-    try { sent = kakaoSend_(d.rep, d.short || d.message || '', view); } catch (e4) { sent = 'kakao 실패 ' + e4; }
+    try { sent = img ? kakaoImage_(d, img, view) : kakaoSend_(d.rep, d.short || d.message || '', view); } catch (e4) { sent = 'kakao 실패 ' + e4; }
+    if (img && !/ 200 /.test(sent)) { console.log('그림 카드 실패 → 글로 재전송: ' + sent); try { sent = kakaoSend_(d.rep, d.short || d.message || '', view); } catch (e5) { sent = 'kakao 실패 ' + e5; } }
     console.log(sent);
     // ③ 시트
     try { sheet_().appendRow([new Date(), d.rep, d.company || '', d.phoneText || '', d.message || '', view, sent]); } catch (e3) { console.log('시트 기록 실패 ' + e3); }
     return out_('ok');
   } catch (err) { console.log('error ' + err); return out_('error ' + err); }
+}
+
+// 카카오 '나에게 보내기' — 발주서 그림 카드(피드 템플릿). 글자 수 제한 걱정 없음 (2026-12-17)
+function kakaoImage_(d, img, view) {
+  const tok = token_(d.rep);
+  if (!tok) return 'kakao 미연결: ' + d.rep;
+  const sum = (String(d.short || '').split('\n').filter(x => /^계 /.test(x))[0] || '').replace(/^계 /, '');
+  const link = view || 'https://hun5733.github.io/whicu/';
+  const tpl = { object_type: 'feed',
+    content: { title: ('[위커발주] ' + (d.company || '') + ' ' + (d.phoneText || '')).trim(), description: sum || '발주서를 눌러 크게 보세요',
+      image_url: img.url, image_width: img.w, image_height: img.h, link: { web_url: link, mobile_web_url: link } },
+    buttons: [{ title: '발주서 크게 보기', link: { web_url: link, mobile_web_url: link } }] };
+  const r = UrlFetchApp.fetch('https://kapi.kakao.com/v2/api/talk/memo/default/send', {
+    method: 'post', headers: { Authorization: 'Bearer ' + tok }, payload: { template_object: JSON.stringify(tpl) }, muteHttpExceptions: true });
+  return 'kakao ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200);
 }
 
 // 카카오 '나에게 보내기' — 텍스트 템플릿(본문 200자 제한) + [발주서 보기] 버튼
