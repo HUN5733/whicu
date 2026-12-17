@@ -25,8 +25,8 @@ function doPost(e) {
       } catch (e1) { console.log('드라이브 저장 실패 ' + e1); }
     }
     // ② 카카오톡 — 이미지가 있으면 발주서 그림 카드, 없으면 간단 글
-    let sent = '';
-    try { sent = kakaoSend_(d.rep, d.short || d.message || '', view); }   // 2026-12-17: PC 카톡은 그림 카드를 못 보여줌 → 글 + [발주서 크게 보기] catch (e4) { sent = 'kakao 실패 ' + e4; }
+    let sent = '';   // 2026-12-17: PC 카톡은 그림 카드를 못 보여줌 → 글 + [발주서 크게 보기]
+    try { sent = kakaoSend_(d.rep, d.short || d.message || '', view); } catch (e4) { sent = 'kakao 실패 ' + e4; }
     if (img && !/ 200 /.test(sent)) { console.log('그림 카드 실패 → 글로 재전송: ' + sent); try { sent = kakaoSend_(d.rep, d.short || d.message || '', view); } catch (e5) { sent = 'kakao 실패 ' + e5; } }
     console.log(sent);
     // ③ 시트
