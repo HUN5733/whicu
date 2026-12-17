@@ -11,7 +11,7 @@
   .bar b{font-size:16px;margin-right:auto}
   .bar button,.bar a{border:0;color:#111;background:#ffd400;text-decoration:none;font:700 15px/1 inherit;padding:10px 12px;border-radius:8px;cursor:pointer;min-width:44px}
   .bar .g{background:#444;color:#fff}
-  .view{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;padding:6px}
+  .view{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;padding:6px;overscroll-behavior:contain}
   img{display:block;background:#fff;border-radius:4px;max-width:none;cursor:zoom-in;margin:0 auto}
   .tip{flex:none;text-align:center;color:#bbb;font-size:13px;padding:6px}
   .err{padding:40px 16px;text-align:center}
@@ -20,7 +20,7 @@
 <body>
 <div class="bar"><b>위커 발주서</b><button class="g" id="out" aria-label="축소">－</button><button class="g" id="in" aria-label="확대">＋</button><a id="dl" href="#">저장</a></div>
 <div class="view" id="v"></div>
-<div class="tip" id="tip">＋ 버튼이나 그림을 눌러 크게 보세요. 크게 본 뒤에는 손가락으로 밀어서 이동합니다.</div>
+<div class="tip" id="tip">두 손가락으로 벌리면 확대, 오므리면 축소됩니다. 그림을 두 번 누르면 크게/원래대로 바뀝니다.</div>
 <script>
   const id = (new URLSearchParams(location.search).get('id') || '').replace(/[^\w-]/g, '');
   const v = document.getElementById('v');
@@ -37,12 +37,37 @@
   document.getElementById('in').onclick = () => setZ(z * 1.5);
   document.getElementById('out').onclick = () => setZ(z / 1.5);
   addEventListener('resize', () => apply(false));
+
+  // 두 손가락 확대·축소 (카톡 안 브라우저는 화면 자체 확대를 막는 경우가 있어 직접 처리) — 2026-12-17
+  let pinched = false, P = null;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const mid = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+  v.addEventListener('touchstart', e => {
+    if (e.touches.length !== 2 || !im || !im.naturalWidth) return;
+    e.preventDefault();
+    const r = v.getBoundingClientRect(), m = mid(e.touches);
+    P = { d: dist(e.touches), z: z, cx: (v.scrollLeft + m.x - r.left) / im.offsetWidth, cy: (v.scrollTop + m.y - r.top) / im.offsetHeight };
+    pinched = true;
+  }, { passive: false });
+  v.addEventListener('touchmove', e => {
+    if (!P || e.touches.length !== 2) return;
+    e.preventDefault();
+    const r = v.getBoundingClientRect(), m = mid(e.touches);
+    z = Math.min(6, Math.max(1, P.z * dist(e.touches) / P.d));
+    im.style.width = Math.round(fit() * z) + 'px';
+    v.scrollLeft = P.cx * im.offsetWidth - (m.x - r.left);
+    v.scrollTop = P.cy * im.offsetHeight - (m.y - r.top);
+  }, { passive: false });
+  v.addEventListener('touchend', e => { if (e.touches.length < 2) { P = null; setTimeout(() => { pinched = false; }, 400); } });
   if (!id) { v.innerHTML = '<div class="err">발주서를 찾을 수 없습니다.</div>'; }
   else {
     im = new Image(); im.alt = '발주서';
     im.onload = () => apply(false);
     im.onerror = () => { v.innerHTML = '<div class="err">발주서 이미지를 불러오지 못했습니다.<br><br><a style="color:#ffd400" href="https://drive.google.com/file/d/' + id + '/view">구글 드라이브에서 열기</a></div>'; };
-    im.onclick = e => {   // 누른 곳을 중심으로 2.5배 → 다시 누르면 원래대로
+    let lastTap = 0;
+    im.onclick = e => {   // 두 번 누르면 누른 곳을 중심으로 2.5배 → 다시 두 번 누르면 원래대로
+      if (pinched) { pinched = false; return; }
+      const now = Date.now(); if (now - lastTap > 350 && e.pointerType !== 'mouse') { lastTap = now; return; } lastTap = 0;
       if (z > 1) { setZ(1); return; }
       const r = im.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
       z = 2.5; apply(false);
