@@ -1,5 +1,5 @@
 /**
- * 위커(WhiCu) 발주서 중계 — 구글 Apps Script (무료)  v2 (2026-12-17)
+ * 위커(WhiCu) 발주서 중계 — 구글 Apps Script (무료)  v3 (2026-12-17)
  * 위커 화면 → 이 스크립트 → ① 발주서 이미지를 내 드라이브 '위커 발주서 이미지' 폴더에 저장
  *                         ② ntfy 알림 1건(글자 발주서 + 이미지 + [전화하기][발주서 보기])
  *                         ③ 구글 시트 '위커 발주서 기록'에 한 줄 기록
@@ -16,13 +16,16 @@ function doPost(e) {
     if (!topic) return out_('no rep');
 
     // ① 이미지 → 드라이브 (링크가 있는 사람만 보기)
+    // (드라이브 저장이 실패해도 글자 발주서 알림은 반드시 보낸다)
     let img = '', view = '';
     if (d.png) {
-      const blob = Utilities.newBlob(Utilities.base64Decode(d.png), 'image/png', d.filename || '발주서.png');
-      const f = folder_().createFile(blob);
-      f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      img = 'https://drive.google.com/uc?export=view&id=' + f.getId();
-      view = f.getUrl();
+      try {
+        const blob = Utilities.newBlob(Utilities.base64Decode(d.png), 'image/png', d.filename || '발주서.png');
+        const f = folder_().createFile(blob);
+        try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e2) { console.log('공유 설정 실패 ' + e2); }
+        img = 'https://drive.google.com/uc?export=view&id=' + f.getId();
+        view = f.getUrl();
+      } catch (e1) { console.log('드라이브 저장 실패 ' + e1); }
     }
 
     // ② ntfy 알림 1건
@@ -37,7 +40,7 @@ function doPost(e) {
     console.log('ntfy ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
 
     // ③ 시트 기록
-    sheet_().appendRow([new Date(), d.rep, d.company || '', d.phoneText || '', d.message || '', view]);
+    try { sheet_().appendRow([new Date(), d.rep, d.company || '', d.phoneText || '', d.message || '', view]); } catch (e3) { console.log('시트 기록 실패 ' + e3); }
     return out_('ok');
   } catch (err) {
     console.log('error ' + err);
@@ -72,5 +75,6 @@ function out_(s) { return ContentService.createTextOutput(s); }
 function 시험알림() {
   // 1x1 흰색 PNG
   const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=';
-  doPost({ postData: { contents: JSON.stringify({ rep: '송상훈', title: '위커 중계 시험(이미지)', message: '구글 중계 시험입니다. [발주서 보기]를 눌러 보세요.', company: '시험', phone: '01041796905', png: png, filename: '시험.png' }) } });
+  const r = doPost({ postData: { contents: JSON.stringify({ rep: '송상훈', title: '위커 중계 시험(이미지)', message: '구글 중계 시험입니다. [발주서 보기]를 눌러 보세요.', company: '시험', phone: '01041796905', png: png, filename: '시험.png' }) } });
+  console.log('결과: ' + r.getContent());
 }
