@@ -19,7 +19,7 @@ function doPost(e) {
         const bytes = Utilities.base64Decode(d.png);
         const f = folder_().createFile(Utilities.newBlob(bytes, 'image/png', d.filename || '발주서.png'));
         try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e2) { console.log('공유 설정 실패 ' + e2); }
-        view = f.getUrl();
+        view = 'https://hun5733.github.io/whicu/v.html?id=' + f.getId();   // 카카오에 등록된 도메인의 확대 보기 화면
         const u = i => bytes[i] & 255, be = i => ((u(i) << 24) | (u(i + 1) << 16) | (u(i + 2) << 8) | u(i + 3)) >>> 0;
         img = { url: 'https://lh3.googleusercontent.com/d/' + f.getId(), w: be(16), h: be(20) };   // PNG 머리글의 가로·세로
       } catch (e1) { console.log('드라이브 저장 실패 ' + e1); }
