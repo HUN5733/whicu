@@ -23,7 +23,7 @@ function doPost(e) {
     }
     // ② 카카오톡
     let sent = '';
-    try { sent = kakaoSend_(d.rep, d.message || '', view); } catch (e4) { sent = 'kakao 실패 ' + e4; }
+    try { sent = kakaoSend_(d.rep, d.short || d.message || '', view); } catch (e4) { sent = 'kakao 실패 ' + e4; }
     console.log(sent);
     // ③ 시트
     try { sheet_().appendRow([new Date(), d.rep, d.company || '', d.phoneText || '', d.message || '', view, sent]); } catch (e3) { console.log('시트 기록 실패 ' + e3); }
