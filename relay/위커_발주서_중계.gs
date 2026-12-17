@@ -1,50 +1,85 @@
 /**
- * 위커(WhiCu) 발주서 중계 — 구글 Apps Script (무료)  v4 (2026-12-17)
+ * 위커(WhiCu) 발주서 중계 — 구글 Apps Script (무료)  v5 카카오톡 (2026-12-17)
  * 위커 화면 → 이 스크립트 → ① 발주서 이미지를 내 드라이브 '위커 발주서 이미지' 폴더에 저장
- *                         ② ntfy 알림 1건(글자 발주서 + 이미지 + [전화하기][발주서 보기])
+ *                         ② 담당 영업사원 카카오톡 '나와의 채팅'으로 발주서 전송(카카오 나에게 보내기)
  *                         ③ 구글 시트 '위커 발주서 기록'에 한 줄 기록
- * 담당자 추가: TOPICS에 '이름': 'ntfy 채널 이름' 한 줄씩 넣고 [배포 → 배포 관리 → 연필 → 버전: 새 버전 → 배포]
+ * 영업사원 연결(한 번만): 이 웹 앱 주소 + ?connect=이름 을 그 영업사원 폰/PC에서 열고 카카오 동의
  */
-const TOPICS = {
-  '송상훈': 'whicu-shs-jegxz3y1se',
-};
+const KAKAO_KEY = '__KAKAO_REST_KEY__';            // 카카오 개발자 앱 REST API 키
+const KAKAO_SECRET = '';                           // 클라이언트 시크릿을 켰다면 입력(끈 상태면 비움)
+const REDIRECT = 'https://script.google.com/macros/s/AKfycbzwUvyQidgTS_v-zTKYjssGZExGarkso8awrDgT14P2J3TPoADIajRiH3B5GybZ29oY8g/exec';  // 이 웹 앱 주소(카카오 리다이렉트 URI에 같은 값 등록)
 
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
-    const topic = TOPICS[d.rep];
-    if (!topic) return out_('no rep');
-
-    // ① 이미지 → 드라이브 (링크가 있는 사람만 보기)
-    // (드라이브 저장이 실패해도 글자 발주서 알림은 반드시 보낸다)
-    let img = '', view = '';
+    // ① 이미지 → 드라이브(링크가 있는 사람만 보기). 실패해도 계속
+    let view = '';
     if (d.png) {
       try {
-        const blob = Utilities.newBlob(Utilities.base64Decode(d.png), 'image/png', d.filename || '발주서.png');
-        const f = folder_().createFile(blob);
+        const f = folder_().createFile(Utilities.newBlob(Utilities.base64Decode(d.png), 'image/png', d.filename || '발주서.png'));
         try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e2) { console.log('공유 설정 실패 ' + e2); }
-        img = 'https://drive.google.com/uc?export=view&id=' + f.getId();
         view = f.getUrl();
       } catch (e1) { console.log('드라이브 저장 실패 ' + e1); }
     }
-
-    // ② ntfy 알림 1건 — 주소에 붙이지 않고 JSON 본문으로 보낸다(괄호·한글 등 글자 문제 없음)
-    const msg = { topic: topic, title: d.title || '위커 발주서', message: String(d.message || ''), tags: ['package'], priority: 4 };
-    const acts = [];
-    if (d.phone) acts.push({ action: 'view', label: '전화하기', url: 'tel:' + d.phone });
-    if (view) acts.push({ action: 'view', label: '발주서 보기', url: view });
-    if (acts.length) msg.actions = acts;
-    if (img) { msg.attach = img; msg.filename = d.filename || '발주서.png'; msg.click = view; }
-    const r = UrlFetchApp.fetch('https://ntfy.sh/', { method: 'post', payload: JSON.stringify(msg), contentType: 'application/json', muteHttpExceptions: true });
-    console.log('ntfy ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
-
-    // ③ 시트 기록
-    try { sheet_().appendRow([new Date(), d.rep, d.company || '', d.phoneText || '', d.message || '', view]); } catch (e3) { console.log('시트 기록 실패 ' + e3); }
+    // ② 카카오톡
+    let sent = '';
+    try { sent = kakaoSend_(d.rep, d.message || '', view); } catch (e4) { sent = 'kakao 실패 ' + e4; }
+    console.log(sent);
+    // ③ 시트
+    try { sheet_().appendRow([new Date(), d.rep, d.company || '', d.phoneText || '', d.message || '', view, sent]); } catch (e3) { console.log('시트 기록 실패 ' + e3); }
     return out_('ok');
-  } catch (err) {
-    console.log('error ' + err);
-    return out_('error ' + err);
+  } catch (err) { console.log('error ' + err); return out_('error ' + err); }
+}
+
+// 카카오 '나에게 보내기' — 텍스트 템플릿(본문 200자 제한) + [발주서 보기] 버튼
+function kakaoSend_(rep, message, view) {
+  const tok = token_(rep);
+  if (!tok) return 'kakao 미연결: ' + rep;
+  let text = String(message).replace(/─+/g, '—');
+  if (text.length > 195) text = text.slice(0, 180) + '\n…(전체는 발주서 보기)';
+  const link = view || 'https://hun5733.github.io/whicu/';
+  const tpl = { object_type: 'text', text: text, link: { web_url: link, mobile_web_url: link }, button_title: view ? '발주서 보기' : '위커 열기' };
+  const r = UrlFetchApp.fetch('https://kapi.kakao.com/v2/api/talk/memo/default/send', {
+    method: 'post', headers: { Authorization: 'Bearer ' + tok }, payload: { template_object: JSON.stringify(tpl) }, muteHttpExceptions: true });
+  return 'kakao ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200);
+}
+
+// 접근 토큰(필요하면 갱신)
+function token_(rep) {
+  const p = PropertiesService.getScriptProperties();
+  const raw = p.getProperty('KAKAO_' + rep);
+  if (!raw) return '';
+  const t = JSON.parse(raw);
+  if (t.access && t.exp > Date.now() + 60000) return t.access;
+  const pl = { grant_type: 'refresh_token', client_id: KAKAO_KEY, refresh_token: t.refresh };
+  if (KAKAO_SECRET) pl.client_secret = KAKAO_SECRET;
+  const j = JSON.parse(UrlFetchApp.fetch('https://kauth.kakao.com/oauth/token', { method: 'post', payload: pl, muteHttpExceptions: true }).getContentText());
+  if (!j.access_token) throw new Error('토큰 갱신 실패 ' + JSON.stringify(j));
+  t.access = j.access_token; t.exp = Date.now() + (j.expires_in || 21599) * 1000;
+  if (j.refresh_token) t.refresh = j.refresh_token;
+  p.setProperty('KAKAO_' + rep, JSON.stringify(t));
+  return t.access;
+}
+
+// 영업사원 연결: ?connect=이름 → 카카오 동의 화면 → 돌아오면(code, state) 토큰 저장
+function doGet(e) {
+  const q = (e && e.parameter) || {};
+  if (q.connect) {
+    const url = 'https://kauth.kakao.com/oauth/authorize?response_type=code&scope=talk_message&client_id=' + KAKAO_KEY +
+      '&redirect_uri=' + encodeURIComponent(REDIRECT) + '&state=' + encodeURIComponent(q.connect);
+    return HtmlService.createHtmlOutput('<p style="font:16px sans-serif;padding:24px"><a target="_top" href="' + url + '">카카오톡 연결하기 (누르세요)</a></p>');
   }
+  if (q.code) {
+    const pl = { grant_type: 'authorization_code', client_id: KAKAO_KEY, redirect_uri: REDIRECT, code: q.code };
+    if (KAKAO_SECRET) pl.client_secret = KAKAO_SECRET;
+    const j = JSON.parse(UrlFetchApp.fetch('https://kauth.kakao.com/oauth/token', { method: 'post', payload: pl, muteHttpExceptions: true }).getContentText());
+    if (!j.access_token) return HtmlService.createHtmlOutput('연결 실패: ' + JSON.stringify(j));
+    const rep = q.state || '송상훈';
+    PropertiesService.getScriptProperties().setProperty('KAKAO_' + rep, JSON.stringify({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 21599) * 1000 }));
+    const res = kakaoSend_(rep, '[위커] 카카오톡 연결이 완료되었습니다. 앞으로 위커 발주서가 여기로 옵니다.', '');
+    return HtmlService.createHtmlOutput('<p style="font:18px sans-serif;padding:24px">✓ ' + rep + ' 카카오톡 연결 완료<br><small>' + res + '</small></p>');
+  }
+  return out_('WhiCu relay ok');
 }
 
 function folder_() {
@@ -63,17 +98,14 @@ function sheet_() {
   const ss = SpreadsheetApp.create('위커 발주서 기록');
   p.setProperty('SHEET_ID', ss.getId());
   const sh = ss.getSheets()[0];
-  sh.appendRow(['받은 시각', '담당', '업체', '연락처', '발주서 내용', '발주서 이미지']);
+  sh.appendRow(['받은 시각', '담당', '업체', '연락처', '발주서 내용', '발주서 이미지', '전송 결과']);
   return sh;
 }
 
-function doGet() { return out_('WhiCu relay ok'); }
 function out_(s) { return ContentService.createTextOutput(s); }
 
-/** 권한 승인·시험용: 편집기에서 [실행]하면 드라이브 권한을 묻고, 폰에 이미지가 붙은 시험 알림이 갑니다. */
+/** 시험: 편집기에서 실행하면 카카오톡 '나와의 채팅'으로 시험 메시지 */
 function 시험알림() {
-  // 1x1 흰색 PNG
-  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=';
-  const r = doPost({ postData: { contents: JSON.stringify({ rep: '송상훈', title: '위커 중계 시험(이미지)', message: '구글 중계 시험입니다. [발주서 보기]를 눌러 보세요.', company: '시험', phone: '01041796905', png: png, filename: '시험.png' }) } });
+  const r = doPost({ postData: { contents: JSON.stringify({ rep: '송상훈', message: '[위커 발주서] 시험\n업체: 시험\n1. HR 50X50X2.0T 6M 100본', company: '시험' }) } });
   console.log('결과: ' + r.getContent());
 }
